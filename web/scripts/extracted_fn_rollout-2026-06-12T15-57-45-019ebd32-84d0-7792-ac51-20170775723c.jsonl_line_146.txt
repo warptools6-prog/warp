@@ -1,0 +1,1 @@
+.\node_modules\.bin\eslint.cmd --no-error-on-unmatched-pattern "src\app\dashboard\curso\[id]\page.tsx"

@@ -1,0 +1,1 @@
+Get-Content 'C:\Users\mrwhite\Documents\PROJETOS-SAAS\Acervoaki\web\src\app\dashboard\curso\[id]\page.tsx'

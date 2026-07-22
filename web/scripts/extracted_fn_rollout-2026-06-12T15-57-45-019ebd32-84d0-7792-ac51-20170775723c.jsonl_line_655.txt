@@ -1,0 +1,23 @@
+@'
+const fs = require('fs');
+const path = require('path');
+const { createClient } = require('@supabase/supabase-js');
+const env = Object.fromEntries(fs.readFileSync(path.join(process.cwd(), '.env.local'), 'utf8').split(/\r?\n/).filter(Boolean).filter(line => !line.startsWith('#')).map(line => {
+  const i = line.indexOf('=');
+  return [line.slice(0, i), line.slice(i + 1)];
+}));
+const supabase = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+(async () => {
+  const { count: total, error: totalError } = await supabase.from('products').select('id', { count: 'exact', head: true });
+  if (totalError) throw totalError;
+  const { data: cats, error: catsError } = await supabase.from('categories').select('*').order('name');
+  if (catsError) throw catsError;
+  const rows = [];
+  for (const cat of cats) {
+    const { count, error } = await supabase.from('products').select('id', { count: 'exact', head: true }).eq('category_id', cat.id);
+    if (error) throw error;
+    rows.push({ name: cat.name, type: cat.type, count });
+  }
+  console.log(JSON.stringify({ total, categories: rows }, null, 2));
+})().catch(err => { console.error(err.message || err); process.exit(1); });
+'@ | node

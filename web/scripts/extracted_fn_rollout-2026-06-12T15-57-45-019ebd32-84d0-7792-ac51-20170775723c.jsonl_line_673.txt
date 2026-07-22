@@ -1,0 +1,1 @@
+rg -n "12\.405|12405|17\.256|17256|Cursos 12|Criativo|1\.811|1811|6163|6\.163" -S C:\Users\mrwhite\Documents\PROJETOS-SAAS\Acervoaki\web\.next C:\Users\mrwhite\Documents\PROJETOS-SAAS\Acervoaki\.codex-old-arsenal\arsenaldigital\web\.next

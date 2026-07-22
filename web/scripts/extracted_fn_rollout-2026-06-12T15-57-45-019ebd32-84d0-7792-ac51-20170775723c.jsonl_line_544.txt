@@ -1,0 +1,1 @@
+rg -n "12405|12\.405|12000|products|categories|Cursos Gerais|delete|broken|insert|upsert|supabase" -S .

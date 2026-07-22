@@ -1,0 +1,1 @@
+& 'C:\Users\mrwhite\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' scripts\generate_drive_assets.py

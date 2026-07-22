@@ -1,0 +1,1 @@
+tar -tf C:\Users\mrwhite\Documents\PROJETOS-SAAS\arsenaldigital.rar | rg -i "(dump|backup|supabase|products|categories|\.sql$|\.csv$|\.xlsx$|\.json$)"

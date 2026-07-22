@@ -1,0 +1,1 @@
+rg -n "BAIXAR|RECURSO|inspector-btn-download|triggerDownloadDirect|asset\.format|asset\.software|renderGradientBanner|EDITABLE|TEMPLATE|text-\[9px\].*font-mono" dashboard.html

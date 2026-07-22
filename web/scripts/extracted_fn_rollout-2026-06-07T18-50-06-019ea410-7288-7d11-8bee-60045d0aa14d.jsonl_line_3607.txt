@@ -1,0 +1,1 @@
+rg -n "refresh token|token|supabase|auth|logout|handleLogout|localStorage|session" dashboard.html login.html index.html

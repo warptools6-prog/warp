@@ -1,0 +1,172 @@
+@'
+const fs = require('fs');
+const vm = require('vm');
+
+const files = [
+  { path: 'assets_data.js', varName: 'ASSETS_DATA' },
+  { path: 'drive_assets_data.js', varName: 'DRIVE_ASSETS_DATA' },
+];
+
+const direct = new Map(Object.entries({
+  '3d cold iron font style effect mockup': 'Efeito de fonte 3D em ferro frio',
+  '3d girl text style': 'Estilo de texto 3D feminino',
+  '3d gold sparkle text style effect': 'Efeito de texto 3D com brilho dourado',
+  '3d mockup cinematic legend font style effect': 'Efeito de fonte 3D com legenda cinematografica',
+  '3d mockup gold silver text styles': 'Estilos de texto 3D em dourado e prata',
+  '3d render black podium geometry with gold elements abstract geometric shape blank podium minimal scene square step floor abstract composition': 'Podio geometrico 3D com elementos dourados',
+  '3d render spaceship dark interior': 'Interior 3D de nave espacial escura',
+  '3d render spaceship dark interior with corridor with tunnel small lights': 'Corredor 3D de nave espacial com luzes pequenas',
+  '8 page back school brochure design kids': 'Folder infantil de volta as aulas',
+  '8 page blue brochure': 'Folder azul com 8 paginas',
+  '12 chinese zodiac animals kungfu style': '12 animais do zodiaco chines em estilo kung fu',
+  '12 zodiac chinese animals with kung fu style': '12 animais do zodiaco chines em estilo kung fu',
+  'a4 cover opened magazine mockup top angle view': 'Mockup de revista A4 aberta em vista superior',
+  'a4 flyers display stand concrete mockup': 'Mockup de expositor A4 para flyers',
+  'a4 page mock up': 'Mockup de pagina A4',
+  'abstract black white bokeh background': 'Fundo abstrato com bokeh preto e branco',
+  'abstract blue pixel typography design': 'Design tipografico abstrato em pixels azuis',
+  'abstract colorful social media banner template': 'Banner colorido abstrato para redes sociais',
+  'abstract fluid gradient banner background': 'Fundo abstrato com gradiente fluido',
+  '404 error page': 'Pagina de erro 404 editavel',
+}));
+
+const replacements = [
+  [/\b3d\b/gi, '3D'],
+  [/\bmockups?\b/gi, 'mockup'],
+  [/\bmock up\b/gi, 'mockup'],
+  [/\btext style effects?\b/gi, 'efeitos de texto'],
+  [/\btext styles?\b/gi, 'estilos de texto'],
+  [/\bfont style effects?\b/gi, 'efeitos de fonte'],
+  [/\bfont styles?\b/gi, 'estilos de fonte'],
+  [/\bfonts?\b/gi, 'fontes'],
+  [/\bgold sparkle\b/gi, 'brilho dourado'],
+  [/\bgold silver\b/gi, 'dourado e prata'],
+  [/\bcold iron\b/gi, 'ferro frio'],
+  [/\bcinematic legend\b/gi, 'legenda cinematografica'],
+  [/\brendering\b/gi, 'render'],
+  [/\bblack interior\b/gi, 'interior escuro'],
+  [/\bdark interior\b/gi, 'interior escuro'],
+  [/\bspaceship\b/gi, 'nave espacial'],
+  [/\bgeometric\b/gi, 'geometrico'],
+  [/\bgeometry\b/gi, 'geometria'],
+  [/\babstract\b/gi, 'abstrato'],
+  [/\bshape\b/gi, 'forma'],
+  [/\bblank podium\b/gi, 'podio vazio'],
+  [/\bminimal scene\b/gi, 'cena minimalista'],
+  [/\bsquare step floor\b/gi, 'piso em degraus quadrados'],
+  [/\bcomposition\b/gi, 'composicao'],
+  [/\bback school\b/gi, 'volta as aulas'],
+  [/\bbrochure designs?\b/gi, 'design de folder'],
+  [/\bbrochures?\b/gi, 'folders'],
+  [/\bbusiness cards?\b/gi, 'cartoes de visita'],
+  [/\bbackgrounds?\b/gi, 'fundos'],
+  [/\btextures?\b/gi, 'texturas'],
+  [/\bpatterns?\b/gi, 'padroes'],
+  [/\bicons?\b/gi, 'icones'],
+  [/\bflyers?\b/gi, 'panfletos'],
+  [/\btemplates?\b/gi, 'templates'],
+  [/\bcollection\b/gi, 'colecao'],
+  [/\bfree\b/gi, 'gratuito'],
+  [/\bkids?\b/gi, 'infantil'],
+  [/\banimals?\b/gi, 'animais'],
+  [/\bchinese zodiac\b/gi, 'zodiaco chines'],
+  [/\bkungfu\b/gi, 'kung fu'],
+  [/\beffects?\b/gi, 'efeitos'],
+  [/\btransitions?\b/gi, 'transicoes'],
+  [/\bposter\b/gi, 'poster'],
+  [/\bflyer\b/gi, 'panfleto'],
+  [/\bcover\b/gi, 'capa'],
+  [/\bopened magazine\b/gi, 'revista aberta'],
+  [/\btop angle view\b/gi, 'vista superior'],
+  [/\bdisplay stand\b/gi, 'expositor'],
+  [/\bconcrete\b/gi, 'concreto'],
+  [/\bpage\b/gi, 'pagina'],
+  [/\bblue\b/gi, 'azul'],
+  [/\bblack\b/gi, 'preto'],
+  [/\bwhite\b/gi, 'branco'],
+  [/\bcolorful\b/gi, 'colorido'],
+  [/\bfluid gradient\b/gi, 'gradiente fluido'],
+  [/\bsocial media\b/gi, 'redes sociais'],
+  [/\bbanner\b/gi, 'banner'],
+  [/\btemplate\b/gi, 'template'],
+  [/\bdesign\b/gi, 'design'],
+  [/\btypography\b/gi, 'tipografia'],
+  [/\bpixel\b/gi, 'pixel'],
+  [/\bgirl\b/gi, 'feminino'],
+];
+
+const accents = [
+  [/\bPodio\b/g, 'Pódio'], [/\bpodio\b/g, 'pódio'], [/\bgeometrico\b/g, 'geométrico'],
+  [/\bcomposicao\b/g, 'composição'], [/\bpaginas\b/g, 'páginas'], [/\bpagina\b/g, 'página'],
+  [/\bzodiaco\b/g, 'zodíaco'], [/\bchines\b/g, 'chinês'], [/\btipografico\b/g, 'tipográfico'],
+  [/\bapresentacao\b/g, 'apresentação'], [/\bcolecao\b/g, 'coleção'], [/\bcorrecao\b/g, 'correção'],
+  [/\bedicao\b/g, 'edição'], [/\btransicoes\b/g, 'transições'], [/\bicones\b/g, 'ícones'],
+  [/\bpadroes\b/g, 'padrões'], [/\bcartoes\b/g, 'cartões'], [/\bas aulas\b/g, 'às aulas'],
+  [/\bpagina\b/gi, 'página'], [/\bbrilho dourado\b/gi, 'brilho dourado'],
+];
+
+function titleCasePt(text) {
+  const small = new Set(['de','da','do','das','dos','e','em','com','para','por','no','na','nos','nas','as','os']);
+  return text.split(/\s+/).filter(Boolean).map((word, i) => {
+    if (/^(3D|A4|PNG|PDF|PSD|IA|AI|FX|SFX|AMV|CC)$/i.test(word)) return word.toUpperCase().replace('3D','3D');
+    const lower = word.toLowerCase();
+    if (i > 0 && small.has(lower)) return lower;
+    return lower.charAt(0).toUpperCase() + lower.slice(1);
+  }).join(' ');
+}
+
+function cleanTopic(input) {
+  if (!input || typeof input !== 'string') return input;
+  let text = input.replace(/\\u003d/g, '=');
+  text = text.replace(/\.(?:zip|rar|7z|psd|psb|ai|cdr|png|jpe?g|pdf|mp4|mov|xlsx?|docx?|pptx?)\b/gi, '');
+  text = text.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  text = text.replace(/(?:\s+\d+){1,5}$/g, '').trim();
+  if (!text || /^[\d\s.()]+$/.test(text) || /^[!@#$%^+=~´`()[\]{}.,;:-]+$/.test(text)) return 'Material complementar do pacote';
+  const key = text.toLowerCase();
+  if (direct.has(key)) return direct.get(key);
+  for (const [pattern, repl] of replacements) text = text.replace(pattern, repl);
+  text = text.replace(/\b(\d+)\s+páginas?\s+folder\b/gi, 'Folder com $1 páginas');
+  text = text.replace(/\b3D\s+Ferro Frio\s+Efeitos de Fonte\s+Mockup\b/gi, 'Efeito de Fonte 3D em Ferro Frio');
+  text = text.replace(/\b3D\s+Mockup\s+Legenda Cinematografica\s+Efeitos de Fonte\b/gi, 'Efeito de Fonte 3D com Legenda Cinematográfica');
+  text = text.replace(/\b3D\s+Mockup\s+Dourado e Prata\s+Estilos de Texto\b/gi, 'Estilos de Texto 3D em Dourado e Prata');
+  for (const [pattern, repl] of accents) text = text.replace(pattern, repl);
+  text = text.replace(/\s+/g, ' ').trim();
+  return titleCasePt(text);
+}
+
+function cleanCardTitle(title, category) {
+  let prefix = '';
+  let topic = title;
+  const idx = title.indexOf(':');
+  if (idx !== -1) {
+    prefix = title.slice(0, idx + 1);
+    topic = title.slice(idx + 1).trim();
+  }
+  let cleaned = cleanTopic(topic);
+  if (category === 'freepik_resources' && cleaned === 'Material Complementar do Pacote') cleaned = 'Recurso Visual Complementar';
+  if (category === 'freepik_resources' && cleaned === '3D') cleaned = 'Elementos 3D para Composição';
+  return prefix ? `${prefix} ${cleaned}` : cleaned;
+}
+
+let totalCards = 0;
+let totalPackageTitles = 0;
+for (const file of files) {
+  const code = fs.readFileSync(file.path, 'utf8');
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(code + `\nthis.DATA=${file.varName};`, ctx);
+  const data = ctx.DATA;
+  for (const asset of data) {
+    const next = cleanCardTitle(asset.title, asset.category);
+    if (next && next !== asset.title) { asset.title = next; totalCards++; }
+    if (Array.isArray(asset.packageFiles)) {
+      for (const item of asset.packageFiles) {
+        const itemNext = cleanTopic(item.title || item.name || '');
+        if (itemNext && itemNext !== item.title) { item.title = itemNext; totalPackageTitles++; }
+      }
+    }
+  }
+  fs.writeFileSync(file.path, `const ${file.varName} = ${JSON.stringify(data, null, 4)};\n`, 'utf8');
+}
+console.log(JSON.stringify({totalCards, totalPackageTitles}, null, 2));
+'@ | & 'C:\Users\mrwhite\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe'

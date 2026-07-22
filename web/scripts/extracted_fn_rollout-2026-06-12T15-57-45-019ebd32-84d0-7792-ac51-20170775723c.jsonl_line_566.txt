@@ -1,0 +1,1 @@
+rg -n "12\.405|12405|products|categories|cursos-gerais|Cursos Gerais|insert into|upsert|supabase|drive|file_url|category_id" -S --glob '!web/node_modules/**' --glob '!web/tsconfig.tsbuildinfo' --glob '!web/package-lock.json' --glob '!web/scripts/broken-links.json' --glob '!web/scripts/broken-ids.json'

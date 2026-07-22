@@ -1,0 +1,1 @@
+rg -n "12\.405|12405|Cursos Gerais|cursos-gerais|insert into products|create table products|SUPABASE|products" -S --glob '!**/node_modules/**' --glob '!**/.next/**' C:\Users\mrwhite\Documents\PROJETOS-SAAS\Acervoaki

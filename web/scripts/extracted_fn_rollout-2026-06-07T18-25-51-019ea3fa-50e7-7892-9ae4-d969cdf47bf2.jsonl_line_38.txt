@@ -1,0 +1,1 @@
+Get-Content -Path 'C:\Users\mrwhite\Documents\ObsidianVault\skills-ia\skill-landing-page-v3\aura-landing-pages\pro\AI Telemetry Platform.html' -TotalCount 260

@@ -1,0 +1,130 @@
+& 'C:\Users\mrwhite\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe' - <<'NODE'
+const fs = require('fs');
+const vm = require('vm');
+
+const prefixTranslations = new Map([
+  ['Recursos Freepik', 'Recursos Freepik'],
+  ['Imagens PNG para composição', 'Imagens PNG para composição'],
+  ['Assets visuais', 'Assets visuais'],
+  ['Elementos gráficos', 'Elementos gráficos'],
+  ['Fontes para design', 'Fontes para design'],
+  ['Mockups para apresentação', 'Mockups para apresentação'],
+  ['Packs de edição', 'Packs de edição'],
+  ['Templates em Photoshop', 'Templates em Photoshop'],
+  ['Vetores em Illustrator', 'Vetores em Illustrator'],
+  ['Arquivos em Corel Draw', 'Arquivos em Corel Draw'],
+  ['Estampas e papelaria', 'Estampas e papelaria'],
+]);
+
+const phraseReplacements = [
+  [/\b3d\b/gi, '3D'],
+  [/\bmockups?\b/gi, 'mockups'],
+  [/\btext style effects?\b/gi, 'efeitos de texto'],
+  [/\btext styles?\b/gi, 'estilos de texto'],
+  [/\bfont style effects?\b/gi, 'efeitos de fonte'],
+  [/\bfont styles?\b/gi, 'estilos de fonte'],
+  [/\bfonts?\b/gi, 'fontes'],
+  [/\bgold sparkle\b/gi, 'brilho dourado'],
+  [/\bgold silver\b/gi, 'dourado e prata'],
+  [/\bcold iron\b/gi, 'ferro frio'],
+  [/\bcinematic legend\b/gi, 'legenda cinematográfica'],
+  [/\brendering\b/gi, 'render'],
+  [/\bblack interior\b/gi, 'interior escuro'],
+  [/\bdark interior\b/gi, 'interior escuro'],
+  [/\bspaceship\b/gi, 'nave espacial'],
+  [/\bgeometric\b/gi, 'geométrico'],
+  [/\bgeometry\b/gi, 'geometria'],
+  [/\babstract\b/gi, 'abstrato'],
+  [/\bshape\b/gi, 'forma'],
+  [/\bblank podium\b/gi, 'pódio vazio'],
+  [/\bminimal scene\b/gi, 'cena minimalista'],
+  [/\bsquare step floor\b/gi, 'piso em degraus quadrados'],
+  [/\bcomposition\b/gi, 'composição'],
+  [/\bback school\b/gi, 'volta às aulas'],
+  [/\bblue brochure designs?\b/gi, 'folder azul'],
+  [/\bbrochure designs?\b/gi, 'design de folder'],
+  [/\bbrochures?\b/gi, 'folders'],
+  [/\bbusiness cards?\b/gi, 'cartões de visita'],
+  [/\bsocial media\b/gi, 'social media'],
+  [/\bbackgrounds?\b/gi, 'fundos'],
+  [/\btextures?\b/gi, 'texturas'],
+  [/\bpatterns?\b/gi, 'padrões'],
+  [/\bicons?\b/gi, 'ícones'],
+  [/\bflyers?\b/gi, 'panfletos'],
+  [/\btemplates?\b/gi, 'templates'],
+  [/\bcollection\b/gi, 'coleção'],
+  [/\bfree\b/gi, 'gratuito'],
+  [/\bkids?\b/gi, 'infantil'],
+  [/\banimals?\b/gi, 'animais'],
+  [/\bchinese zodiac\b/gi, 'zodíaco chinês'],
+  [/\bkungfu\b/gi, 'kung fu'],
+  [/\beffects?\b/gi, 'efeitos'],
+  [/\btransitions?\b/gi, 'transições'],
+  [/\bstyle\b/gi, 'estilo'],
+  [/\bdesigns?\b/gi, 'design'],
+  [/\bgirl\b/gi, 'feminino'],
+  [/\bblack\b/gi, 'preto'],
+  [/\bgold\b/gi, 'dourado'],
+  [/\bsilver\b/gi, 'prata'],
+  [/\bsparkle\b/gi, 'brilho'],
+  [/\bpodium\b/gi, 'pódio'],
+  [/\bsmall lights\b/gi, 'luzes pequenas'],
+  [/\bview tunnel corridor\b/gi, 'corredor com túnel'],
+  [/\binterior with\b/gi, 'interior com'],
+  [/\bcorridor\b/gi, 'corredor'],
+  [/\btunnel\b/gi, 'túnel'],
+  [/\bpack\b/gi, 'pack'],
+  [/\bpremium\b/gi, 'premium'],
+];
+
+const titleCaseSmall = new Set(['de','da','do','das','dos','em','para','com','e','a','o','as','os','no','na','nos','nas','por']);
+function titleCasePt(text) {
+  return text.split(' ').filter(Boolean).map((word, idx) => {
+    if (/^(3D|PNG|PDF|PSD|AI|CDR|VFX|WGFX|WAV|MP4|ZIP)$/i.test(word)) return word.toUpperCase();
+    const lower = word.toLowerCase();
+    if (idx > 0 && titleCaseSmall.has(lower)) return lower;
+    return lower.charAt(0).toUpperCase() + lower.slice(1);
+  }).join(' ');
+}
+function cleanTopic(topic) {
+  let raw = String(topic || '').trim();
+  raw = raw.replace(/\.(zip|rar|7z|psd|psb|ai|cdr|png|jpe?g|pdf|mp4|mov|xlsx?|docx?|pptx?)$/i, '');
+  raw = raw.replace(/[_]+/g, ' ').replace(/[-]+/g, ' ');
+  raw = raw.replace(/\s+/g, ' ').trim();
+  raw = raw.replace(/^Stic\s*\((\d+)\)$/i, 'Sticker PNG $1');
+  raw = raw.replace(/^Stic\s*(\d+)$/i, 'Sticker PNG $1');
+  raw = raw.replace(/^\.\s*/g, '');
+  for (const [pattern, replacement] of phraseReplacements) raw = raw.replace(pattern, replacement);
+  raw = raw.replace(/\s+/g, ' ').trim();
+  return titleCasePt(raw);
+}
+function cleanCardTitle(title) {
+  let text = String(title || '').trim();
+  text = text.replace(/\s+/g, ' ');
+  const parts = text.split(':');
+  if (parts.length > 1) {
+    const prefix = parts.shift().trim();
+    const topic = parts.join(':').trim();
+    const cleanPrefix = prefixTranslations.get(prefix) || cleanTopic(prefix);
+    const clean = cleanTopic(topic);
+    return clean ? `${cleanPrefix}: ${clean}` : cleanPrefix;
+  }
+  return cleanTopic(text);
+}
+
+for (const [file, varName] of [['assets_data.js','ASSETS_DATA'], ['drive_assets_data.js','DRIVE_ASSETS_DATA']]) {
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(file, 'utf8') + `\nthis.DATA=${varName};`, ctx);
+  let changed = 0;
+  for (const asset of ctx.DATA) {
+    const next = cleanCardTitle(asset.title);
+    if (next && next !== asset.title) {
+      asset.title = next;
+      changed++;
+    }
+  }
+  fs.writeFileSync(file, `const ${varName} = ${JSON.stringify(ctx.DATA, null, 4)};\n`, 'utf8');
+  console.log(file, 'renamed', changed, 'of', ctx.DATA.length);
+}
+NODE

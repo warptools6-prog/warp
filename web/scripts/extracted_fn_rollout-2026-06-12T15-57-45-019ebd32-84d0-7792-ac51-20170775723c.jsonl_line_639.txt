@@ -1,0 +1,1 @@
+Get-Content .codex-old-arsenal\arsenaldigital\web\.env.local | ForEach-Object { if ($_ -match 'SUPABASE_URL') { $_ } elseif ($_ -match 'SUPABASE') { ($_ -replace '=.*','=***') } else { $_ } }
