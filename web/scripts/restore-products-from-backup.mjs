@@ -18,8 +18,10 @@ if (!backupFile) {
   process.exit(1)
 }
 
-if (!dryRun && process.env.CONFIRM_RESTORE_PRODUCTS !== 'RESTORE') {
-  console.error('Operacao bloqueada. Use --dry-run ou defina CONFIRM_RESTORE_PRODUCTS=RESTORE.')
+const force = process.argv.includes('--force')
+
+if (!dryRun && !force && process.env.CONFIRM_RESTORE_PRODUCTS !== 'RESTORE') {
+  console.error('Operacao bloqueada. Use --dry-run, --force ou defina CONFIRM_RESTORE_PRODUCTS=RESTORE.')
   process.exit(1)
 }
 

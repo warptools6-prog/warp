@@ -300,36 +300,81 @@ function normalizeSearchText(value: string) {
     .toLowerCase()
 }
 
+const NORMALIZED_SMART_SECTIONS = SMART_SECTIONS.map((section) => ({
+  ...section,
+  normalizedKeywords: section.keywords.map(normalizeSearchText),
+}))
+
 function getProductSearchText(product: Product, categoryName: string) {
   return normalizeSearchText(`${product.name} ${product.description ?? ""} ${product.file_url ?? ""} ${categoryName} ${product.type}`)
 }
 
-function productMatchesSmartSection(product: Product, section: SmartSection, categoriesById: Record<string, Category>): boolean {
-  if (section.id === UNCATEGORIZED_SMART_SECTION_ID) {
-    return !SMART_SECTIONS.some((smartSection) => productMatchesSmartSection(product, smartSection, categoriesById))
-  }
-
+function productMatchesSmartSectionFast(
+  product: Product,
+  section: (typeof NORMALIZED_SMART_SECTIONS)[0],
+  searchText: string,
+): boolean {
   if (section.types?.includes(product.type)) return true
-
-  const categoryName = categoriesById[product.category_id]?.name ?? ""
-  const searchText = getProductSearchText(product, categoryName)
-  return section.keywords.some((keyword) => searchText.includes(normalizeSearchText(keyword)))
+  return section.normalizedKeywords.some((keyword) => searchText.includes(keyword))
 }
 
-function getSmartSectionStatsForProducts(sourceProducts: Product[], categoriesById: Record<string, Category>): SmartSectionWithCount[] {
-  const stats = SMART_SECTIONS
-    .map((section) => ({
-      ...section,
-      count: sourceProducts.filter((product) => productMatchesSmartSection(product, section, categoriesById)).length,
-    }))
-    .filter((section) => section.count > 0)
+function getSmartSectionStatsForProducts(
+  sourceProducts: Product[],
+  categoriesById: Record<string, Category>,
+  productSearchTextMap?: Map<string, string>,
+): SmartSectionWithCount[] {
+  const counts = new Map<string, number>()
+  let uncategorizedCount = 0
 
-  const uncategorizedCount = sourceProducts.filter((product) => productMatchesSmartSection(product, UNCATEGORIZED_SMART_SECTION, categoriesById)).length
+  for (const product of sourceProducts) {
+    const categoryName = categoriesById[product.category_id]?.name ?? ""
+    const searchText = productSearchTextMap?.get(product.id) ?? getProductSearchText(product, categoryName)
+    let matched = false
+
+    for (const section of NORMALIZED_SMART_SECTIONS) {
+      if (productMatchesSmartSectionFast(product, section, searchText)) {
+        counts.set(section.id, (counts.get(section.id) ?? 0) + 1)
+        matched = true
+      }
+    }
+
+    if (!matched) {
+      uncategorizedCount++
+    }
+  }
+
+  const stats: SmartSectionWithCount[] = []
+
+  for (const section of SMART_SECTIONS) {
+    const count = counts.get(section.id) ?? 0
+    if (count > 0) {
+      stats.push({ ...section, count })
+    }
+  }
+
   if (uncategorizedCount > 0) {
     stats.push({ ...UNCATEGORIZED_SMART_SECTION, count: uncategorizedCount })
   }
 
   return stats.sort((a, b) => b.count - a.count)
+}
+
+function productMatchesSmartSection(
+  product: Product,
+  section: SmartSection,
+  categoriesById: Record<string, Category>,
+  productSearchTextMap?: Map<string, string>,
+): boolean {
+  const categoryName = categoriesById[product.category_id]?.name ?? ""
+  const searchText = productSearchTextMap?.get(product.id) ?? getProductSearchText(product, categoryName)
+
+  if (section.id === UNCATEGORIZED_SMART_SECTION_ID) {
+    return !NORMALIZED_SMART_SECTIONS.some((s) => productMatchesSmartSectionFast(product, s, searchText))
+  }
+
+  const normSection = NORMALIZED_SMART_SECTIONS.find((s) => s.id === section.id)
+  if (!normSection) return false
+  return productMatchesSmartSectionFast(product, normSection, searchText)
 }
 
 function getCategoryColor(name: string): Accent {
@@ -676,12 +721,10 @@ function ProductCard({
         <div className="absolute inset-3 rounded-[14px] border border-white/24" />
         <div className="absolute -left-10 top-4 h-24 w-[125%] rotate-[12deg] bg-white/16 blur-[1px]" />
         <div className="absolute -right-12 bottom-8 h-px w-[120%] -rotate-[14deg] bg-white/42" />
-        <div className={cn("absolute left-1/2 top-1/2 h-[84%] w-[62%] min-w-60 -translate-x-1/2 -translate-y-1/2 rounded-[20px] border border-white/18 shadow-[0_24px_70px_rgba(2,6,23,0.28)] backdrop-blur-md", hasBanner ? "bg-slate-950/28" : motionTheme.panel)}>
-          <div className={cn("absolute inset-x-8 top-7 h-24 rounded-full blur-3xl", motionTheme.glow)} />
+        <div className={cn("absolute left-1/2 top-1/2 h-[84%] w-[62%] min-w-60 -translate-x-1/2 -translate-y-1/2 rounded-[20px] border border-white/18 shadow-[0_24px_70px_rgba(2,6,23,0.28)]", hasBanner ? "bg-slate-950/70" : motionTheme.panel)}>
           <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/acervoaki-logo.png" alt="Acervoaki" className="mb-5 h-20 w-auto max-w-[340px] drop-shadow-[0_10px_22px_rgba(2,6,23,0.46)]" />
-            <p className="clamp-1 text-[18px] font-black uppercase tracking-[0.28em] text-white">{signals[0]?.short ?? typeMeta.label}</p>
+            <div className="mb-2 text-[12px] font-black uppercase tracking-[0.24em] text-white/90">ACERVOAKI</div>
+            <p className="clamp-1 text-[16px] font-black uppercase tracking-[0.28em] text-white">{signals[0]?.short ?? typeMeta.label}</p>
             <div className="my-2 h-px w-24 bg-white/24" />
             <p className="clamp-1 text-[9px] font-black uppercase tracking-[0.22em] text-white/78">{categoryName}</p>
           </div>
